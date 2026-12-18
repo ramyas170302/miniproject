@@ -52,7 +52,7 @@ app.secret_key = SECRET_KEY
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = (
-    os.getenv("RENDER", "") == "true"
+    os.getenv("RENDER", "").lower() == "true"
 )
 
 ADMIN_EMAIL = os.getenv(
@@ -70,19 +70,21 @@ if not ADMIN_EMAIL:
 # ==========================================
 
 try:
-
     initialize_database()
 
     insert_departments()
 
+    # Create manager account if it does not already exist.
     bootstrap_manager_account()
 
-    app.logger.info("Database initialized successfully.")
+    app.logger.info(
+        "Database initialized successfully."
+    )
 
 except Exception:
-
-    app.logger.exception("Database initialization failed.")
-
+    app.logger.exception(
+        "Database initialization failed."
+    )
     raise
 
 
