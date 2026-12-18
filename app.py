@@ -20,7 +20,8 @@ from services.email_service import send_complaint_email
 
 from auth.authentication import (
     register_citizen,
-    authenticate_user
+    authenticate_user,
+    bootstrap_manager_account
 )
 
 from database.db import (
@@ -40,16 +41,23 @@ from database.db import (
 # ==========================================
 
 if not SECRET_KEY:
-    raise ValueError("SECRET_KEY is missing. Check your environment variables.")
+    raise ValueError(
+        "SECRET_KEY is missing. Check your environment variables."
+    )
 
 app = Flask(__name__)
+
 app.secret_key = SECRET_KEY
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["SESSION_COOKIE_SECURE"] = os.getenv("RENDER", "") == "true"
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.getenv("RENDER", "") == "true"
+)
 
-ADMIN_EMAIL = os.getenv("COMPLAINT_ADMIN_EMAIL", "").strip()
+ADMIN_EMAIL = os.getenv(
+    "COMPLAINT_ADMIN_EMAIL", ""
+).strip()
 
 if not ADMIN_EMAIL:
     raise ValueError(
@@ -59,15 +67,22 @@ if not ADMIN_EMAIL:
 
 # ==========================================
 # 2. DATABASE INITIALIZATION
-# Runs when Gunicorn imports this application
 # ==========================================
 
 try:
+
     initialize_database()
+
     insert_departments()
+
+    bootstrap_manager_account()
+
     app.logger.info("Database initialized successfully.")
+
 except Exception:
+
     app.logger.exception("Database initialization failed.")
+
     raise
 
 
@@ -90,9 +105,17 @@ ALLOWED_LANGUAGES = [
     "Hindi"
 ]
 
-ALLOWED_PRIORITIES = ["High", "Medium", "Low"]
+ALLOWED_PRIORITIES = [
+    "High",
+    "Medium",
+    "Low"
+]
 
-ALLOWED_STATUSES = ["Pending", "In Progress", "Resolved"]
+ALLOWED_STATUSES = [
+    "Pending",
+    "In Progress",
+    "Resolved"
+]
 
 
 # ==========================================
@@ -108,14 +131,24 @@ def login_required(required_role=None):
 
             if not session.get("user_id"):
 
-                flash("Please log in to continue.", "error")
+                flash(
+                    "Please log in to continue.",
+                    "error"
+                )
 
                 if required_role == "manager":
-                    return redirect(url_for("manager_login"))
+                    return redirect(
+                        url_for("manager_login")
+                    )
 
-                return redirect(url_for("citizen_login"))
+                return redirect(
+                    url_for("citizen_login")
+                )
 
-            if required_role and session.get("role") != required_role:
+            if (
+                required_role
+                and session.get("role") != required_role
+            ):
 
                 flash(
                     "You are not authorized to access this page.",
@@ -123,9 +156,13 @@ def login_required(required_role=None):
                 )
 
                 if session.get("role") == "manager":
-                    return redirect(url_for("manager_dashboard"))
+                    return redirect(
+                        url_for("manager_dashboard")
+                    )
 
-                return redirect(url_for("home"))
+                return redirect(
+                    url_for("home")
+                )
 
             return view_function(*args, **kwargs)
 
@@ -141,6 +178,7 @@ def login_required(required_role=None):
 @app.route("/")
 @login_required("citizen")
 def home():
+
     return render_template("index.html")
 
 
@@ -150,6 +188,7 @@ def home():
 
 @app.route("/about")
 def about():
+
     return render_template("about.html")
 
 
@@ -157,37 +196,91 @@ def about():
 # 7. CITIZEN REGISTRATION
 # ==========================================
 
-@app.route("/citizen-register", methods=["GET", "POST"])
+@app.route(
+    "/citizen-register",
+    methods=["GET", "POST"]
+)
 def citizen_register():
 
     if request.method == "POST":
 
-        name = request.form.get("name", "").strip()
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
-        confirm_password = request.form.get("confirm_password", "")
+        name = request.form.get(
+            "name", ""
+        ).strip()
+
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
+        password = request.form.get(
+            "password", ""
+        )
+
+        confirm_password = request.form.get(
+            "confirm_password", ""
+        )
 
         if not name or not email or not password or not confirm_password:
-            flash("All fields are required.", "error")
-            return render_template("citizen_register.html")
+
+            flash(
+                "All fields are required.",
+                "error"
+            )
+
+            return render_template(
+                "citizen_register.html"
+            )
 
         if len(name) > 100:
-            flash("Name must not exceed 100 characters.", "error")
-            return render_template("citizen_register.html")
+
+            flash(
+                "Name must not exceed 100 characters.",
+                "error"
+            )
+
+            return render_template(
+                "citizen_register.html"
+            )
 
         if len(email) > 254:
-            flash("Email address is too long.", "error")
-            return render_template("citizen_register.html")
+
+            flash(
+                "Email address is too long.",
+                "error"
+            )
+
+            return render_template(
+                "citizen_register.html"
+            )
 
         try:
-            validate_email(email, check_deliverability=False)
+
+            validate_email(
+                email,
+                check_deliverability=False
+            )
+
         except EmailNotValidError:
-            flash("Please enter a valid email address.", "error")
-            return render_template("citizen_register.html")
+
+            flash(
+                "Please enter a valid email address.",
+                "error"
+            )
+
+            return render_template(
+                "citizen_register.html"
+            )
 
         if password != confirm_password:
-            flash("Passwords do not match.", "error")
-            return render_template("citizen_register.html")
+
+            flash(
+                "Passwords do not match.",
+                "error"
+            )
+
+            return render_template(
+                "citizen_register.html"
+            )
 
         success, message = register_citizen(
             name=name,
@@ -196,25 +289,39 @@ def citizen_register():
         )
 
         if success:
+
             flash(message, "success")
-            return redirect(url_for("citizen_login"))
+
+            return redirect(
+                url_for("citizen_login")
+            )
 
         flash(message, "error")
 
-    return render_template("citizen_register.html")
+    return render_template(
+        "citizen_register.html"
+    )
 
 
 # ==========================================
 # 8. CITIZEN LOGIN
 # ==========================================
 
-@app.route("/citizen-login", methods=["GET", "POST"])
+@app.route(
+    "/citizen-login",
+    methods=["GET", "POST"]
+)
 def citizen_login():
 
     if request.method == "POST":
 
-        email = request.form.get("email", "").strip()
-        password = request.form.get("password", "")
+        email = request.form.get(
+            "email", ""
+        ).strip()
+
+        password = request.form.get(
+            "password", ""
+        )
 
         user, message = authenticate_user(
             email=email,
@@ -230,26 +337,41 @@ def citizen_login():
             session["name"] = user["name"]
             session["role"] = user["role"]
 
-            flash("Welcome! You are logged in.", "success")
+            flash(
+                "Welcome! You are logged in.",
+                "success"
+            )
 
-            return redirect(url_for("home"))
+            return redirect(
+                url_for("home")
+            )
 
         flash(message, "error")
 
-    return render_template("citizen_login.html")
+    return render_template(
+        "citizen_login.html"
+    )
 
 
 # ==========================================
 # 9. MANAGER LOGIN
 # ==========================================
 
-@app.route("/manager-login", methods=["GET", "POST"])
+@app.route(
+    "/manager-login",
+    methods=["GET", "POST"]
+)
 def manager_login():
 
     if request.method == "POST":
 
-        email = request.form.get("email", "").strip()
-        password = request.form.get("password", "")
+        email = request.form.get(
+            "email", ""
+        ).strip()
+
+        password = request.form.get(
+            "password", ""
+        )
 
         user, message = authenticate_user(
             email=email,
@@ -265,13 +387,20 @@ def manager_login():
             session["name"] = user["name"]
             session["role"] = user["role"]
 
-            flash("Manager login successful.", "success")
+            flash(
+                "Manager login successful.",
+                "success"
+            )
 
-            return redirect(url_for("manager_dashboard"))
+            return redirect(
+                url_for("manager_dashboard")
+            )
 
         flash(message, "error")
 
-    return render_template("manager_login.html")
+    return render_template(
+        "manager_login.html"
+    )
 
 
 # ==========================================
@@ -282,7 +411,9 @@ def manager_login():
 @login_required("citizen")
 def citizen_dashboard():
 
-    complaints = get_user_complaints(session["user_id"])
+    complaints = get_user_complaints(
+        session["user_id"]
+    )
 
     user = {
         "id": session["user_id"],
@@ -343,41 +474,86 @@ def submit_complaint():
                 (session["user_id"],)
             ).fetchone()
 
-            citizen = dict(citizen_row) if citizen_row else None
+            citizen = (
+                dict(citizen_row)
+                if citizen_row else None
+            )
 
         finally:
+
             connection.close()
 
         if not citizen:
 
             session.clear()
 
-            flash("Account not found. Please log in again.", "error")
+            flash(
+                "Account not found. Please log in again.",
+                "error"
+            )
 
-            return redirect(url_for("citizen_login"))
+            return redirect(
+                url_for("citizen_login")
+            )
 
         citizen_name = citizen["name"]
         citizen_email = citizen["email"]
 
-        category = request.form.get("category", "").strip()
-        language = request.form.get("language", "").strip()
-        complaint = request.form.get("complaint", "").strip()
+        category = request.form.get(
+            "category", ""
+        ).strip()
+
+        language = request.form.get(
+            "language", ""
+        ).strip()
+
+        complaint = request.form.get(
+            "complaint", ""
+        ).strip()
 
         if not category or not language or not complaint:
-            flash("Please fill in all required fields.", "error")
-            return redirect(url_for("home"))
+
+            flash(
+                "Please fill in all required fields.",
+                "error"
+            )
+
+            return redirect(
+                url_for("home")
+            )
 
         if category not in ALLOWED_CATEGORIES:
-            flash("Please select a valid complaint category.", "error")
-            return redirect(url_for("home"))
+
+            flash(
+                "Please select a valid complaint category.",
+                "error"
+            )
+
+            return redirect(
+                url_for("home")
+            )
 
         if language not in ALLOWED_LANGUAGES:
-            flash("Please select a valid language.", "error")
-            return redirect(url_for("home"))
+
+            flash(
+                "Please select a valid language.",
+                "error"
+            )
+
+            return redirect(
+                url_for("home")
+            )
 
         if len(complaint) > 2000:
-            flash("Complaint must not exceed 2000 characters.", "error")
-            return redirect(url_for("home"))
+
+            flash(
+                "Complaint must not exceed 2000 characters.",
+                "error"
+            )
+
+            return redirect(
+                url_for("home")
+            )
 
         result = complaint_workflow.invoke({
 
@@ -397,9 +573,13 @@ def submit_complaint():
         })
 
         department = result["department"]
+
         drafted_email = result["drafted_email"]
 
-        priority = result.get("priority", "Medium")
+        priority = result.get(
+            "priority",
+            "Medium"
+        )
 
         priority_reason = result.get(
             "priority_reason",
@@ -407,12 +587,23 @@ def submit_complaint():
         )
 
         if department not in ALLOWED_CATEGORIES:
-            flash("We could not identify a valid department.", "error")
-            return redirect(url_for("home"))
+
+            flash(
+                "We could not identify a valid department.",
+                "error"
+            )
+
+            return redirect(
+                url_for("home")
+            )
 
         if priority not in ALLOWED_PRIORITIES:
+
             priority = "Medium"
-            priority_reason = "Invalid AI result. Manual review required."
+
+            priority_reason = (
+                "Invalid AI result. Manual review required."
+            )
 
         session["complaint_review"] = {
 
@@ -445,44 +636,76 @@ def submit_complaint():
 
     except Exception:
 
-        app.logger.exception("Complaint processing failed")
+        app.logger.exception(
+            "Complaint processing failed"
+        )
 
         flash(
             "Something went wrong while processing your complaint.",
             "error"
         )
 
-        return redirect(url_for("home"))
+        return redirect(
+            url_for("home")
+        )
 
 
 # ==========================================
 # 13. CITIZEN APPROVES AND SENDS EMAIL
 # ==========================================
 
-@app.route("/send-email", methods=["POST"])
+@app.route(
+    "/send-email",
+    methods=["POST"]
+)
 @login_required("citizen")
 def send_email():
 
-    review_data = session.get("complaint_review")
+    review_data = session.get(
+        "complaint_review"
+    )
 
     if not review_data:
 
-        flash("Your complaint review session has expired.", "error")
-        return redirect(url_for("home"))
+        flash(
+            "Your complaint review session has expired.",
+            "error"
+        )
+
+        return redirect(
+            url_for("home")
+        )
 
     if review_data["user_id"] != session["user_id"]:
 
-        session.pop("complaint_review", None)
+        session.pop(
+            "complaint_review",
+            None
+        )
 
-        flash("Unauthorized complaint access.", "error")
-        return redirect(url_for("home"))
+        flash(
+            "Unauthorized complaint access.",
+            "error"
+        )
 
-    subject = request.form.get("subject", "").strip()
-    email_body = request.form.get("email_body", "").strip()
+        return redirect(
+            url_for("home")
+        )
+
+    subject = request.form.get(
+        "subject", ""
+    ).strip()
+
+    email_body = request.form.get(
+        "email_body", ""
+    ).strip()
 
     if not subject or not email_body:
 
-        flash("Email subject and message cannot be empty.", "error")
+        flash(
+            "Email subject and message cannot be empty.",
+            "error"
+        )
 
         return render_template(
             "review.html",
@@ -498,7 +721,10 @@ def send_email():
 
     if len(subject) > 200 or len(email_body) > 10000:
 
-        flash("Subject or email content exceeds the allowed length.", "error")
+        flash(
+            "Subject or email content exceeds the allowed length.",
+            "error"
+        )
 
         return render_template(
             "review.html",
@@ -521,7 +747,8 @@ def send_email():
             )
 
             department_id = (
-                department_data["id"] if department_data else None
+                department_data["id"]
+                if department_data else None
             )
 
             complaint_id = create_complaint(
@@ -541,11 +768,9 @@ def send_email():
 
             session["complaint_review"] = review_data
 
-        recipient_email = ADMIN_EMAIL
-
         success, message = send_complaint_email(
 
-            recipient_email=recipient_email,
+            recipient_email=ADMIN_EMAIL,
             citizen_email=review_data["citizen_email"],
             subject=subject,
             email_body=email_body
@@ -554,14 +779,19 @@ def send_email():
 
         if success:
 
-            session.pop("complaint_review", None)
+            session.pop(
+                "complaint_review",
+                None
+            )
 
             flash(
                 "Complaint recorded and administrator email sent successfully!",
                 "success"
             )
 
-            return redirect(url_for("citizen_dashboard"))
+            return redirect(
+                url_for("citizen_dashboard")
+            )
 
         flash(
             "Complaint recorded, but email delivery failed: " + message,
@@ -582,14 +812,18 @@ def send_email():
 
     except Exception:
 
-        app.logger.exception("Complaint saving or email sending failed")
+        app.logger.exception(
+            "Complaint saving or email sending failed"
+        )
 
         flash(
             "The complaint could not be processed. Please contact support.",
             "error"
         )
 
-        return redirect(url_for("citizen_dashboard"))
+        return redirect(
+            url_for("citizen_dashboard")
+        )
 
 
 # ==========================================
@@ -603,16 +837,35 @@ def send_email():
 @login_required("manager")
 def manager_update_complaint(complaint_id):
 
-    priority = request.form.get("priority", "").strip()
-    status = request.form.get("status", "").strip()
+    priority = request.form.get(
+        "priority", ""
+    ).strip()
+
+    status = request.form.get(
+        "status", ""
+    ).strip()
 
     if priority not in ALLOWED_PRIORITIES:
-        flash("Invalid complaint priority.", "error")
-        return redirect(url_for("manager_dashboard"))
+
+        flash(
+            "Invalid complaint priority.",
+            "error"
+        )
+
+        return redirect(
+            url_for("manager_dashboard")
+        )
 
     if status not in ALLOWED_STATUSES:
-        flash("Invalid complaint status.", "error")
-        return redirect(url_for("manager_dashboard"))
+
+        flash(
+            "Invalid complaint status.",
+            "error"
+        )
+
+        return redirect(
+            url_for("manager_dashboard")
+        )
 
     try:
 
@@ -623,17 +876,33 @@ def manager_update_complaint(complaint_id):
         )
 
         if updated:
-            flash("Complaint updated successfully.", "success")
+
+            flash(
+                "Complaint updated successfully.",
+                "success"
+            )
+
         else:
-            flash("Complaint not found.", "error")
+
+            flash(
+                "Complaint not found.",
+                "error"
+            )
 
     except Exception:
 
-        app.logger.exception("Manager complaint update failed")
+        app.logger.exception(
+            "Manager complaint update failed"
+        )
 
-        flash("Unable to update complaint.", "error")
+        flash(
+            "Unable to update complaint.",
+            "error"
+        )
 
-    return redirect(url_for("manager_dashboard"))
+    return redirect(
+        url_for("manager_dashboard")
+    )
 
 
 # ==========================================
@@ -645,9 +914,14 @@ def logout():
 
     session.clear()
 
-    flash("You have been logged out successfully.", "success")
+    flash(
+        "You have been logged out successfully.",
+        "success"
+    )
 
-    return redirect(url_for("citizen_login"))
+    return redirect(
+        url_for("citizen_login")
+    )
 
 
 # ==========================================
