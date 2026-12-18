@@ -24,6 +24,8 @@ from auth.authentication import (
 )
 
 from database.db import (
+    initialize_database,
+    insert_departments,
     get_connection,
     get_department_by_category,
     create_complaint,
@@ -38,25 +40,39 @@ from database.db import (
 # ==========================================
 
 if not SECRET_KEY:
-    raise ValueError("SECRET_KEY is missing. Check your .env file.")
+    raise ValueError("SECRET_KEY is missing. Check your environment variables.")
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = os.getenv("RENDER", "") == "true"
 
-# Central administrator email
 ADMIN_EMAIL = os.getenv("COMPLAINT_ADMIN_EMAIL", "").strip()
 
 if not ADMIN_EMAIL:
     raise ValueError(
-        "COMPLAINT_ADMIN_EMAIL is missing. Check your .env file."
+        "COMPLAINT_ADMIN_EMAIL is missing from environment variables."
     )
 
 
 # ==========================================
-# 2. SUPPORTED CATEGORIES AND LANGUAGES
+# 2. DATABASE INITIALIZATION
+# Runs when Gunicorn imports this application
+# ==========================================
+
+try:
+    initialize_database()
+    insert_departments()
+    app.logger.info("Database initialized successfully.")
+except Exception:
+    app.logger.exception("Database initialization failed.")
+    raise
+
+
+# ==========================================
+# 3. SUPPORTED CATEGORIES AND LANGUAGES
 # ==========================================
 
 ALLOWED_CATEGORIES = [
@@ -80,7 +96,7 @@ ALLOWED_STATUSES = ["Pending", "In Progress", "Resolved"]
 
 
 # ==========================================
-# 3. LOGIN AND ROLE PROTECTION
+# 4. LOGIN AND ROLE PROTECTION
 # ==========================================
 
 def login_required(required_role=None):
@@ -119,7 +135,7 @@ def login_required(required_role=None):
 
 
 # ==========================================
-# 4. HOME PAGE
+# 5. HOME PAGE
 # ==========================================
 
 @app.route("/")
@@ -129,7 +145,7 @@ def home():
 
 
 # ==========================================
-# 5. ABOUT PAGE
+# 6. ABOUT PAGE
 # ==========================================
 
 @app.route("/about")
@@ -138,7 +154,7 @@ def about():
 
 
 # ==========================================
-# 6. CITIZEN REGISTRATION
+# 7. CITIZEN REGISTRATION
 # ==========================================
 
 @app.route("/citizen-register", methods=["GET", "POST"])
@@ -189,7 +205,7 @@ def citizen_register():
 
 
 # ==========================================
-# 7. CITIZEN LOGIN
+# 8. CITIZEN LOGIN
 # ==========================================
 
 @app.route("/citizen-login", methods=["GET", "POST"])
@@ -224,7 +240,7 @@ def citizen_login():
 
 
 # ==========================================
-# 8. MANAGER LOGIN
+# 9. MANAGER LOGIN
 # ==========================================
 
 @app.route("/manager-login", methods=["GET", "POST"])
@@ -259,7 +275,7 @@ def manager_login():
 
 
 # ==========================================
-# 9. CITIZEN DASHBOARD
+# 10. CITIZEN DASHBOARD
 # ==========================================
 
 @app.route("/citizen-dashboard")
@@ -282,7 +298,7 @@ def citizen_dashboard():
 
 
 # ==========================================
-# 10. MANAGER DASHBOARD
+# 11. MANAGER DASHBOARD
 # ==========================================
 
 @app.route("/manager-dashboard")
@@ -305,7 +321,7 @@ def manager_dashboard():
 
 
 # ==========================================
-# 11. SUBMIT CITIZEN COMPLAINT
+# 12. SUBMIT CITIZEN COMPLAINT
 # ==========================================
 
 @app.route("/submit", methods=["POST"])
@@ -363,8 +379,6 @@ def submit_complaint():
             flash("Complaint must not exceed 2000 characters.", "error")
             return redirect(url_for("home"))
 
-        # Run LangGraph AI workflow
-
         result = complaint_workflow.invoke({
 
             "citizen_name": citizen_name,
@@ -397,11 +411,8 @@ def submit_complaint():
             return redirect(url_for("home"))
 
         if priority not in ALLOWED_PRIORITIES:
-
             priority = "Medium"
             priority_reason = "Invalid AI result. Manual review required."
-
-        # Store complaint information temporarily in session
 
         session["complaint_review"] = {
 
@@ -445,7 +456,7 @@ def submit_complaint():
 
 
 # ==========================================
-# 12. CITIZEN APPROVES AND SENDS EMAIL
+# 13. CITIZEN APPROVES AND SENDS EMAIL
 # ==========================================
 
 @app.route("/send-email", methods=["POST"])
@@ -503,8 +514,6 @@ def send_email():
 
     try:
 
-        # Save complaint only once
-
         if review_data["saved_complaint_id"] is None:
 
             department_data = get_department_by_category(
@@ -532,11 +541,7 @@ def send_email():
 
             session["complaint_review"] = review_data
 
-        # Always send to central administrator email
-
         recipient_email = ADMIN_EMAIL
-
-        # Send email only after citizen approval
 
         success, message = send_complaint_email(
 
@@ -588,7 +593,7 @@ def send_email():
 
 
 # ==========================================
-# 13. MANAGER UPDATES COMPLAINT
+# 14. MANAGER UPDATES COMPLAINT
 # ==========================================
 
 @app.route(
@@ -632,7 +637,7 @@ def manager_update_complaint(complaint_id):
 
 
 # ==========================================
-# 14. LOGOUT
+# 15. LOGOUT
 # ==========================================
 
 @app.route("/logout")
@@ -646,7 +651,7 @@ def logout():
 
 
 # ==========================================
-# 15. RUN FLASK APPLICATION
+# 16. RUN FLASK APPLICATION LOCALLY
 # ==========================================
 
 if __name__ == "__main__":
