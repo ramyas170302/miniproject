@@ -17,8 +17,6 @@ def send_complaint_email(
 
     api_key = os.getenv("RESEND_API_KEY")
 
-    # Resend's testing sender.
-    # For production, use an address from your verified domain.
     sender_email = os.getenv(
         "RESEND_FROM_EMAIL",
         "onboarding@resend.dev"
@@ -48,14 +46,18 @@ def send_complaint_email(
         data=data,
         headers={
             "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "AI-Government-Complaint-Assistant/1.0"
         },
         method="POST"
     )
 
     try:
         with urllib.request.urlopen(req, timeout=30) as response:
-            result = json.loads(response.read().decode("utf-8"))
+            result = json.loads(
+                response.read().decode("utf-8")
+            )
 
             email_id = result.get("id", "")
 
@@ -64,7 +66,10 @@ def send_complaint_email(
             )
 
     except urllib.error.HTTPError as error:
-        error_body = error.read().decode("utf-8", errors="replace")
+        error_body = error.read().decode(
+            "utf-8",
+            errors="replace"
+        )
 
         try:
             error_data = json.loads(error_body)
