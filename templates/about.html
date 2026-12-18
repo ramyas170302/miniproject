@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>About - AI Government Complaint Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="container">
+            <h1>AI Government Complaint Assistant</h1>
+            <p>Making civic complaint reporting easier with AI</p>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="about-section">
+
+            <h2>About Our Project</h2>
+
+            <p>
+                AI Government Complaint Assistant is an AI-powered
+                web application designed to help citizens report
+                common civic problems easily.
+            </p>
+
+            <p>
+                The system uses Generative AI and multi-agent
+                orchestration to understand complaints, identify
+                the appropriate government department and generate
+                formal complaint emails.
+            </p>
+
+        </section>
+
+        <section class="about-section">
+
+            <h2>Key Features</h2>
+
+            <ul>
+                <li>AI-based complaint understanding</li>
+                <li>Automatic department identification</li>
+                <li>AI-generated formal complaint emails</li>
+                <li>Support for English, Kannada and Hindi</li>
+                <li>Citizen review and editing before sending</li>
+                <li>Database-based department information</li>
+            </ul>
+
+        </section>
+
+        <section class="about-section">
+
+            <h2>Supported Complaint Categories</h2>
+
+            <ul>
+                <li>Garbage Collection</li>
+                <li>Water Supply</li>
+                <li>Electricity Problems</li>
+                <li>Road Maintenance</li>
+                <li>Streetlight Problems</li>
+                <li>Drainage Problems</li>
+            </ul>
+
+        </section>
+
+        <section class="about-section">
+
+            <h2>Technologies Used</h2>
+
+            <ul>
+                <li>Python</li>
+                <li>Flask</li>
+                <li>LangGraph</li>
+                <li>Groq LLM</li>
+                <li>SQLite Database</li>
+                <li>HTML, CSS and JavaScript</li>
+                <li>Gmail SMTP</li>
+            </ul>
+
+        </section>
+
+        <section class="about-section">
+
+            <h2>How It Works</h2>
+
+            <ol>
+                <li>Citizen enters complaint details.</li>
+                <li>AI identifies the appropriate department.</li>
+                <li>Database retrieves department information.</li>
+                <li>AI generates a formal complaint email.</li>
+                <li>Citizen reviews and approves the email.</li>
+                <li>The application sends the approved email.</li>
+            </ol>
+
+        </section>
+
+        <div class="back-link">
+            <a href="{{ url_for('home') }}">
+                Back to Home
+            </a>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>AI Government Complaint Assistant | 2026–2027</p>
+    </footer>
+
+</body>
+</html>

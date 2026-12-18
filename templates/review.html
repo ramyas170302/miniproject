@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Review Complaint - AI Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="container">
+            <h1>AI Government Complaint Assistant</h1>
+            <p>Review your complaint before sending</p>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="review-section">
+
+            <h2>Complaint Analysis Result</h2>
+
+            <!-- Display messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Citizen Details -->
+            <div class="result-card">
+                <h3>Citizen Details</h3>
+
+                <p><strong>Name:</strong> {{ citizen_name }}</p>
+                <p><strong>Email:</strong> {{ citizen_email }}</p>
+            </div>
+
+            <!-- Department Details -->
+            <div class="result-card">
+                <h3>Identified Department</h3>
+
+                <p>{{ department }}</p>
+
+                <p>
+                    <strong>Department Email:</strong>
+                    {{ department_email }}
+                </p>
+            </div>
+
+            <!-- AI Priority -->
+            <div class="result-card">
+                <h3>AI Complaint Priority</h3>
+
+                <p>
+                    <strong>Priority:</strong>
+                    {{ priority }}
+                </p>
+
+                <p>
+                    <strong>Reason:</strong>
+                    {{ priority_reason }}
+                </p>
+
+                <p class="hint">
+                    The manager can review and update this priority.
+                </p>
+            </div>
+
+            <!-- Original Complaint -->
+            <div class="result-card">
+                <h3>Original Complaint</h3>
+
+                <p>{{ complaint }}</p>
+            </div>
+
+            <!-- Generated Email -->
+            <div class="result-card">
+                <h3>AI Generated Complaint Email</h3>
+
+                <p class="hint">
+                    Review and edit the generated email before approving it.
+                </p>
+
+                <form action="{{ url_for('send_email') }}"
+                      method="POST"
+                      onsubmit="return confirm('Are you sure you want to approve this complaint?');">
+
+                    <label for="subject">Email Subject</label>
+
+                    <input
+                        type="text"
+                        id="subject"
+                        name="subject"
+                        value="Civic Complaint - {{ department }}"
+                        maxlength="200"
+                        required
+                    >
+
+                    <label for="email_body">Email Content</label>
+
+                    <textarea
+                        id="email_body"
+                        name="email_body"
+                        rows="12"
+                        maxlength="10000"
+                        required
+                    >{{ drafted_email }}</textarea>
+
+                    <button type="submit">
+                        Approve and Send Complaint
+                    </button>
+
+                </form>
+            </div>
+
+            <a href="{{ url_for('home') }}" class="back-link">
+                Go Back to Complaint Form
+            </a>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>AI Government Complaint Assistant | 2026–2027</p>
+    </footer>
+
+</body>
+</html>

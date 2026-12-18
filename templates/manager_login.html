@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manager Login - AI Complaint Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="container">
+            <h1>AI Government Complaint Assistant</h1>
+            <p>Manager Login</p>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="form-section">
+
+            <h2>Manager Authentication</h2>
+
+            <p>
+                Login to monitor and manage citizen complaints.
+            </p>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST"
+                  action="{{ url_for('manager_login') }}">
+
+                <label for="email">Manager Email</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter manager email"
+                    autocomplete="username"
+                    maxlength="254"
+                    required
+                >
+
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter manager password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit">
+                    Manager Login
+                </button>
+
+            </form>
+
+            <p>
+                Are you a citizen?
+                <a href="{{ url_for('citizen_login') }}">
+                    Citizen Login
+                </a>
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>AI Government Complaint Assistant | 2026–2027</p>
+    </footer>
+
+</body>
+</html>

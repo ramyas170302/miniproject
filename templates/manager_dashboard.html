@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manager Dashboard - AI Complaint Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="container">
+            <h1>Manager Dashboard</h1>
+            <p>Monitor and manage all citizen complaints.</p>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="intro">
+
+            <h2>Welcome, {{ user.name }}!</h2>
+
+            <p>
+                Review citizen complaints, manage their priority
+                and update their status.
+            </p>
+
+            <a href="{{ url_for('logout') }}">Logout</a>
+
+        </section>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="form-section">
+
+            <h2>All Citizen Complaints</h2>
+
+            {% if complaints %}
+
+                {% for complaint in complaints %}
+
+                    <div class="result-card">
+
+                        <h3>Complaint #{{ complaint.id }}</h3>
+
+                        <p>
+                            <strong>Citizen Name:</strong>
+                            {{ complaint.citizen_name }}
+                        </p>
+
+                        <p>
+                            <strong>Citizen Email:</strong>
+                            {{ complaint.citizen_email }}
+                        </p>
+
+                        <p>
+                            <strong>Category:</strong>
+                            {{ complaint.category }}
+                        </p>
+
+                        <p>
+                            <strong>Description:</strong>
+                            {{ complaint.description }}
+                        </p>
+
+                        <p>
+                            <strong>AI Priority:</strong>
+                            {{ complaint.priority }}
+                        </p>
+
+                        <p>
+                            <strong>Priority Reason:</strong>
+                            {{ complaint.priority_reason or "Not available" }}
+                        </p>
+
+                        <p>
+                            <strong>Current Status:</strong>
+                            {{ complaint.status }}
+                        </p>
+
+                        <p>
+                            <strong>Submitted On:</strong>
+                            {{ complaint.created_at }}
+                        </p>
+
+                        <p>
+                            <strong>Last Updated:</strong>
+                            {{ complaint.updated_at }}
+                        </p>
+
+                        <hr>
+
+                        <h4>Update Complaint</h4>
+
+                        <form method="POST"
+                              action="{{ url_for('manager_update_complaint', complaint_id=complaint.id) }}">
+
+                            <label for="priority_{{ complaint.id }}">
+                                Change Priority
+                            </label>
+
+                            <select name="priority"
+                                    id="priority_{{ complaint.id }}"
+                                    required>
+
+                                <option value="High"
+                                    {% if complaint.priority == "High" %}selected{% endif %}>
+                                    High
+                                </option>
+
+                                <option value="Medium"
+                                    {% if complaint.priority == "Medium" %}selected{% endif %}>
+                                    Medium
+                                </option>
+
+                                <option value="Low"
+                                    {% if complaint.priority == "Low" %}selected{% endif %}>
+                                    Low
+                                </option>
+
+                            </select>
+
+                            <label for="status_{{ complaint.id }}">
+                                Update Status
+                            </label>
+
+                            <select name="status"
+                                    id="status_{{ complaint.id }}"
+                                    required>
+
+                                <option value="Pending"
+                                    {% if complaint.status == "Pending" %}selected{% endif %}>
+                                    Pending
+                                </option>
+
+                                <option value="In Progress"
+                                    {% if complaint.status == "In Progress" %}selected{% endif %}>
+                                    In Progress
+                                </option>
+
+                                <option value="Resolved"
+                                    {% if complaint.status == "Resolved" %}selected{% endif %}>
+                                    Resolved
+                                </option>
+
+                            </select>
+
+                            <button type="submit">
+                                Save Changes
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>No complaints have been submitted yet.</p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>AI Government Complaint Assistant | 2026–2027</p>
+    </footer>
+
+</body>
+</html>

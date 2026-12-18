@@ -1,0 +1,197 @@
+
+/* General page styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #263445;
+    line-height: 1.6;
+}
+
+/* Main container */
+.container {
+    width: 90%;
+    max-width: 1000px;
+    margin: auto;
+}
+
+/* Header */
+.header {
+    background: linear-gradient(135deg, #102a43, #1d4e89);
+    color: white;
+    text-align: center;
+    padding: 35px 15px;
+}
+
+.header h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.header p {
+    color: #dbeafe;
+}
+
+/* Intro section */
+.intro,
+.about-section,
+.review-section {
+    margin: 30px 0;
+}
+
+.intro {
+    text-align: center;
+}
+
+.intro h2 {
+    color: #163b65;
+    margin-bottom: 10px;
+}
+
+/* Form section */
+.form-section,
+.result-card,
+.about-section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
+    margin-bottom: 22px;
+}
+
+/* Labels */
+label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 7px;
+}
+
+/* Input fields */
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd6e0;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+/* Textarea */
+textarea {
+    resize: vertical;
+}
+
+/* Hint */
+.hint {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/* Buttons */
+button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px;
+    background: #1d4e89;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #102a43;
+}
+
+/* Result cards */
+.result-card h3 {
+    color: #1d4e89;
+    margin-bottom: 12px;
+}
+
+.result-card p {
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+/* Alert message */
+.alert {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 12px;
+    border-radius: 7px;
+    margin: 15px 0;
+}
+
+/* About page */
+.about-section h2 {
+    color: #1d4e89;
+    margin-bottom: 12px;
+}
+
+.about-section ul,
+.about-section ol {
+    padding-left: 25px;
+}
+
+.about-section li {
+    margin-bottom: 8px;
+}
+
+/* Back link */
+.back-link {
+    display: inline-block;
+    margin: 20px 0;
+    color: #1d4e89;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* Footer */
+footer {
+    background: #102a43;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}
+
+/* Mobile responsive design */
+@media (max-width: 600px) {
+
+    .header h1 {
+        font-size: 23px;
+    }
+
+    .container {
+        width: 94%;
+    }
+
+    .form-section,
+    .result-card,
+    .about-section {
+        padding: 18px;
+    }
+}
