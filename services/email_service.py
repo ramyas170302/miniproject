@@ -1,13 +1,8 @@
 
-import smtplib
-from email.message import EmailMessage
-
-from config.settings import (
-    MAIL_SERVER,
-    MAIL_PORT,
-    MAIL_USERNAME,
-    MAIL_PASSWORD
-)
+import os
+import json
+import urllib.request
+import urllib.error
 
 
 def send_complaint_email(
@@ -17,41 +12,79 @@ def send_complaint_email(
     email_body
 ):
     """
-    Send citizen-approved complaint email
-    using Gmail SMTP.
+    Send citizen-approved complaint email using Resend API.
     """
 
-    # Check email configuration
-    if not MAIL_USERNAME or not MAIL_PASSWORD:
-        return False, "Email configuration is missing."
+    api_key = os.getenv("RESEND_API_KEY")
+
+    # Resend's testing sender.
+    # For production, use an address from your verified domain.
+    sender_email = os.getenv(
+        "RESEND_FROM_EMAIL",
+        "onboarding@resend.dev"
+    )
+
+    if not api_key:
+        return False, "RESEND_API_KEY is missing."
 
     if not recipient_email or not citizen_email:
         return False, "Recipient or citizen email is missing."
 
-    # Create email message
-    message = EmailMessage()
+    if not subject or not email_body:
+        return False, "Email subject or message is empty."
 
-    message["From"] = MAIL_USERNAME
-    message["To"] = recipient_email
-    message["Reply-To"] = citizen_email
-    message["Subject"] = subject
+    payload = {
+        "from": sender_email,
+        "to": [recipient_email],
+        "reply_to": citizen_email,
+        "subject": subject,
+        "text": email_body
+    }
 
-    message.set_content(email_body)
+    data = json.dumps(payload).encode("utf-8")
+
+    req = urllib.request.Request(
+        url="https://api.resend.com/emails",
+        data=data,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json"
+        },
+        method="POST"
+    )
 
     try:
-        # Connect to Gmail SMTP server
-        with smtplib.SMTP(MAIL_SERVER, MAIL_PORT) as server:
+        with urllib.request.urlopen(req, timeout=30) as response:
+            result = json.loads(response.read().decode("utf-8"))
 
-            server.starttls()
+            email_id = result.get("id", "")
 
-            server.login(
-                MAIL_USERNAME,
-                MAIL_PASSWORD
+            return True, (
+                f"Complaint email sent successfully. Email ID: {email_id}"
             )
 
-            server.send_message(message)
+    except urllib.error.HTTPError as error:
+        error_body = error.read().decode("utf-8", errors="replace")
 
-        return True, "Complaint email sent successfully!"
+        try:
+            error_data = json.loads(error_body)
+            error_message = error_data.get(
+                "message",
+                error_body
+            )
+        except json.JSONDecodeError:
+            error_message = error_body
+
+        return False, (
+            f"Resend API error ({error.code}): {error_message}"
+        )
+
+    except urllib.error.URLError as error:
+        return False, (
+            f"Unable to connect to Resend: {error.reason}"
+        )
 
     except Exception as error:
-        return False, f"Email sending failed: {error}"
+        return False, (
+            f"Email sending failed: {str(error)}"
+        )
